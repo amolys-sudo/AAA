@@ -6,69 +6,71 @@
     <title>VocabCalm - 차분한 AI 영어 단어 암기장</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Pretendard & Inter -->
+    <!-- Google Fonts: Noto Sans KR & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Tesseract.js (Fallback Client-side OCR Engine for eng+kor) -->
+    <!-- Tesseract.js (내장 영어+한국어 OCR 엔진) -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
-                        en: ['Inter', '"Noto Sans KR"', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: {
-                            50: '#FDFBF7',
-                            100: '#F7F4EC',
-                            200: '#EDE7D9',
-                            300: '#DFD5C0',
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                            en: ['Inter', '"Noto Sans KR"', 'sans-serif'],
                         },
-                        sage: {
-                            50: '#F3F6F4',
-                            100: '#E3EAE5',
-                            200: '#C7D6CC',
-                            500: '#6B8E78',
-                            600: '#557561',
-                            700: '#435E4E',
-                        },
-                        slatecalm: {
-                            500: '#64748B',
-                            600: '#475569',
-                            700: '#334155',
-                            800: '#1E293B',
-                        },
-                        terracotta: {
-                            50: '#FDF6F4',
-                            100: '#FAE8E3',
-                            500: '#C86D58',
-                            600: '#B05844',
+                        colors: {
+                            cream: {
+                                50: '#FDFBF7',
+                                100: '#F7F4EC',
+                                200: '#EDE7D9',
+                                300: '#DFD5C0',
+                            },
+                            sage: {
+                                50: '#F3F6F4',
+                                100: '#E3EAE5',
+                                200: '#C7D6CC',
+                                500: '#6B8E78',
+                                600: '#557561',
+                                700: '#435E4E',
+                            },
+                            slatecalm: {
+                                500: '#64748B',
+                                600: '#475569',
+                                700: '#334155',
+                                800: '#1E293B',
+                            },
+                            terracotta: {
+                                50: '#FDF6F4',
+                                100: '#FAE8E3',
+                                500: '#C86D58',
+                                600: '#B05844',
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
-        body {
+        html, body {
             background-color: #FDFBF7;
             color: #334155;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
         }
-        /* 부드러운 전환 효과 */
         .fade-in {
-            animation: fadeIn 0.3s ease-in-out;
+            animation: fadeIn 0.25s ease-in-out;
         }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* 커스텀 스크롤바 */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -81,11 +83,11 @@
         }
     </style>
 </head>
-<body class="min-h-[100dvh] flex flex-col font-sans antialiased selection:bg-sage-200 selection:text-sage-700 overflow-x-hidden">
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sage-200 selection:text-sage-700 overflow-x-hidden bg-[#FDFBF7] text-[#334155]">
 
-    <!-- 상단 헤더 & 네비게이션 (모바일 컴팩트 & 와이드 최적화) -->
+    <!-- 상단 헤더 & 네비게이션 -->
     <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
-        <div class="w-full max-w-5xl mx-auto px-2.5 sm:px-6 h-13 sm:h-15 py-1.5 flex items-center justify-between gap-2">
+        <div class="w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="switchTab('study')">
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
                     <i data-lucide="book-open-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -105,24 +107,24 @@
                 <button id="tab-btn-wrong" onclick="switchTab('wrong')" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slatecalm-600 hover:text-slatecalm-800 relative whitespace-nowrap">
                     <i data-lucide="bookmark-x" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                     <span>오답 저장소</span>
-                    <span id="wrong-count-badge" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-semibold rounded-full bg-terracotta-100 text-terracotta-600 hidden">0</span>
+                    <span id="wrong-count-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-semibold rounded-full bg-terracotta-100 text-terracotta-600 hidden">0</span>
                 </button>
             </nav>
         </div>
     </header>
 
-    <!-- 알림 토스트 (alert 대신 사용) -->
+    <!-- 알림 토스트 -->
     <div id="toast-container" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-1.5 w-full max-w-md px-3"></div>
 
-    <!-- 메인 컨텐츠 영역 (모바일 가로 꽉 차는 와이드 & 한 화면 컴팩트 레이아웃) -->
+    <!-- 메인 컨텐츠 영역 -->
     <main class="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-5 flex flex-col">
 
         <!-- ========================================== -->
-        <!-- 1. 단어 인식 & 학습 탭 (업로드 / 편집 / 테스트 / 결과) -->
+        <!-- 1. 단어 인식 & 학습 탭 -->
         <!-- ========================================== -->
         <section id="view-study" class="fade-in flex-1 flex flex-col">
             
-            <!-- STEP 1: 사진 업로드 및 단어 목록 편집 화면 (한 화면에 컴팩트하게 배치) -->
+            <!-- STEP 1: 사진 업로드 및 단어 목록 편집 화면 -->
             <div id="study-setup-view" class="space-y-2.5 sm:space-y-4 flex-1 flex flex-col">
                 
                 <!-- 사진 촬영 / 업로드 카드 -->
@@ -144,11 +146,11 @@
                         </div>
                     </div>
 
-                    <!-- 숨겨진 파일 인풋 (카메라 촬영용 / 갤러리 선택용) -->
+                    <!-- 숨겨진 파일 인풋 -->
                     <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
                     <input type="file" id="gallery-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
 
-                    <!-- 업로드 버튼 그리드 (모바일에서도 가로 2열 나란히 배치하여 세로 공간 절약) -->
+                    <!-- 업로드 버튼 그리드 -->
                     <div class="grid grid-cols-2 gap-2 sm:gap-3">
                         <button onclick="document.getElementById('camera-input').click()" class="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 px-3 py-2.5 sm:p-3.5 rounded-xl border-2 border-dashed border-sage-200 bg-sage-50/60 hover:bg-sage-50 hover:border-sage-500 text-sage-700 transition-all group">
                             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
@@ -171,7 +173,7 @@
                         </button>
                     </div>
 
-                    <!-- 이미지 미리보기 & AI 분석 로딩 상태 -->
+                    <!-- 이미지 미리보기 & 분석 상태 -->
                     <div id="ocr-status-box" class="hidden mt-2.5 p-2.5 sm:p-3.5 rounded-xl bg-cream-100/70 border border-cream-200">
                         <div class="flex items-center gap-3">
                             <img id="preview-thumbnail" src="" alt="업로드된 단어장" class="w-11 h-11 sm:w-14 sm:h-14 object-cover rounded-lg border border-cream-300 bg-white shrink-0">
@@ -226,10 +228,10 @@
                         <p class="text-[11px] sm:text-xs text-slatecalm-500 mt-0.5 px-3">사진을 올리거나 '예시 단어' 또는 '단어 추가'를 눌러보세요.</p>
                     </div>
 
-                    <!-- 단어 리스트 컨테이너 (화면 높이에 맞춰 유연하게 스크롤) -->
+                    <!-- 단어 리스트 컨테이너 -->
                     <div id="word-list-container" class="space-y-2 max-h-[34vh] sm:max-h-[40vh] overflow-y-auto pr-0.5"></div>
 
-                    <!-- 테스트 시작 버튼 영역 (하단 고정형으로 한 화면에서 바로 누를 수 있게 배치) -->
+                    <!-- 테스트 시작 버튼 영역 -->
                     <div class="mt-3 pt-3 border-t border-cream-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
                         <div class="text-[11px] sm:text-xs text-slatecalm-500 flex items-center gap-1.5 w-full sm:w-auto">
                             <i data-lucide="shuffle" class="w-3.5 h-3.5 text-sage-600 shrink-0"></i>
@@ -243,9 +245,8 @@
                 </div>
             </div>
 
-            <!-- STEP 2: 퀴즈 진행 화면 (모바일 키보드 올라와도 한 화면에 다 보이도록 컴팩트 와이드 설계) -->
+            <!-- STEP 2: 퀴즈 진행 화면 -->
             <div id="quiz-active-view" class="hidden fade-in space-y-2.5 sm:space-y-4">
-                <!-- 상단 진행바 및 상태 -->
                 <div class="bg-white rounded-2xl px-4 py-3 sm:p-4 border border-cream-200 shadow-sm">
                     <div class="flex items-center justify-between text-xs font-medium text-slatecalm-600 mb-2">
                         <div class="flex items-center gap-2">
@@ -259,28 +260,24 @@
                             </button>
                         </div>
                     </div>
-                    <!-- 프로그레스 바 -->
                     <div class="w-full h-1.5 bg-cream-100 rounded-full overflow-hidden">
                         <div id="quiz-progress-bar" class="h-full bg-sage-500 transition-all duration-300 rounded-full" style="width: 10%"></div>
                     </div>
                 </div>
 
-                <!-- 문제 카드 (가로로 넓고 세로 패딩을 줄여 모바일에서도 한눈에 입력/확인 가능) -->
+                <!-- 문제 카드 -->
                 <div class="bg-white rounded-2xl p-4 sm:p-7 border border-cream-200 shadow-sm text-center">
-                    <!-- 출제 유형 안내 뱃지 -->
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-cream-100 text-slatecalm-600 mb-3 sm:mb-5">
                         <i id="question-type-icon" data-lucide="languages" class="w-3.5 h-3.5 text-sage-600"></i>
                         <span id="question-type-label">영어 단어를 보고 한국어 뜻을 적어주세요</span>
                     </div>
 
-                    <!-- 제시어 -->
                     <div class="my-2 sm:my-4 min-h-[48px] sm:min-h-[64px] flex items-center justify-center px-2">
                         <h2 id="question-prompt" class="text-2xl sm:text-4xl font-bold text-slatecalm-800 tracking-tight break-keep font-en">
                             serendipity
                         </h2>
                     </div>
 
-                    <!-- 정답 입력 폼 (가로 넓게 확장) -->
                     <form id="quiz-answer-form" onsubmit="handleAnswerSubmit(event)" class="mt-4 sm:mt-6 w-full max-w-2xl mx-auto">
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input 
@@ -299,7 +296,7 @@
                         </div>
                     </form>
 
-                    <!-- 채점 피드백 영역 (제출 후 표시) -->
+                    <!-- 채점 피드백 영역 -->
                     <div id="quiz-feedback-area" class="hidden mt-4 w-full max-w-2xl mx-auto text-left fade-in">
                         <div id="feedback-box" class="p-3.5 rounded-xl border">
                             <div class="flex items-center gap-2 font-semibold text-xs sm:text-sm" id="feedback-title-row">
@@ -330,7 +327,6 @@
                         <h2 class="text-lg sm:text-xl font-bold text-slatecalm-800">테스트 완료</h2>
                     </div>
 
-                    <!-- 점수 요약 카드 (가로 3열 와이드 배치) -->
                     <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-2xl mx-auto my-3.5">
                         <div class="p-2.5 sm:p-3.5 rounded-xl bg-cream-50 border border-cream-200">
                             <div class="text-[11px] sm:text-xs text-slatecalm-500">점수</div>
@@ -346,19 +342,16 @@
                         </div>
                     </div>
 
-                    <!-- 오답 저장 안내 배너 -->
                     <div id="result-wrong-saved-notice" class="hidden w-full max-w-2xl mx-auto mb-3 p-2.5 rounded-xl bg-terracotta-50/80 border border-terracotta-100 text-[11px] sm:text-xs text-terracotta-600 flex items-center justify-center gap-1.5">
                         <i data-lucide="bookmark-check" class="w-4 h-4 shrink-0"></i>
                         <span>틀린 단어는 <strong>오답 저장소</strong>에 자동 저장되었습니다.</span>
                     </div>
 
-                    <!-- 오답 재시험에서 맞힌 단어 제거 안내 -->
                     <div id="result-retry-cleared-notice" class="hidden w-full max-w-2xl mx-auto mb-3 p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-[11px] sm:text-xs text-sage-700 flex items-center justify-center gap-1.5">
                         <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
                         <span id="result-retry-cleared-text">재시험에서 맞힌 단어는 오답 저장소에서 정리되었습니다.</span>
                     </div>
 
-                    <!-- 하단 액션 버튼들 (모바일에서도 가로 나란히 배치) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-2xl mx-auto mt-2">
                         <button onclick="returnToSetup()" class="w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-cream-100 hover:bg-cream-200 text-slatecalm-700 transition-colors">
                             단어 목록으로 돌아가기
@@ -370,7 +363,6 @@
                     </div>
                 </div>
 
-                <!-- 상세 채점 결과 리스트 -->
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-cream-200 shadow-sm">
                     <h3 class="text-xs sm:text-sm font-bold text-slatecalm-800 mb-2.5">문제별 상세 결과</h3>
                     <div id="result-detail-list" class="space-y-2 max-h-[36vh] overflow-y-auto pr-0.5"></div>
@@ -403,7 +395,6 @@
                     </div>
                 </div>
 
-                <!-- 재시험 옵션 설정 -->
                 <div id="wrong-vault-options" class="hidden mt-3 p-2.5 sm:p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center justify-between gap-2">
                     <label for="auto-remove-mastered" class="flex items-center gap-2 cursor-pointer text-xs text-slatecalm-700 select-none">
                         <input type="checkbox" id="auto-remove-mastered" checked class="w-4 h-4 rounded text-sage-600 focus:ring-sage-500 border-cream-300">
@@ -411,7 +402,6 @@
                     </label>
                 </div>
 
-                <!-- 오답 저장소 빈 상태 -->
                 <div id="empty-wrong-vault-placeholder" class="py-10 text-center">
                     <div class="w-11 h-11 rounded-full bg-sage-50 text-sage-600 flex items-center justify-center mx-auto mb-2.5">
                         <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -423,15 +413,14 @@
                     </button>
                 </div>
 
-                <!-- 오답 단어 리스트 (태블릿/가로 화면에서는 2열 그리드로 넓게 표시) -->
                 <div id="wrong-vault-list" class="mt-3.5 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto pr-0.5"></div>
             </div>
         </section>
 
     </main>
 
-    <!-- 간단한 확인 모달 (confirm() 대체용) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slatecalm-800/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <!-- 확인 모달 -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slatecalm-800/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 border border-cream-200 shadow-lg fade-in">
             <h3 id="confirm-modal-title" class="text-base font-bold text-slatecalm-800">확인</h3>
             <p id="confirm-modal-desc" class="text-sm text-slatecalm-600 mt-2 leading-relaxed">정말 진행하시겠습니까?</p>
@@ -442,8 +431,8 @@
         </div>
     </div>
 
-    <!-- 텍스트 붙여넣기 모달 (갤러리/라이브 텍스트 복사 지원) -->
-    <div id="paste-modal" class="fixed inset-0 z-50 hidden bg-slatecalm-800/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <!-- 텍스트 붙여넣기 모달 -->
+    <div id="paste-modal" class="fixed inset-0 z-50 hidden bg-slatecalm-800/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-cream-200 shadow-lg fade-in">
             <div class="flex items-center justify-between mb-2">
                 <h3 class="text-base font-bold text-slatecalm-800 flex items-center gap-2">
@@ -488,6 +477,16 @@
         };
         let confirmCallback = null;
 
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                // 아이콘 라이브러리 로드 지연 시 무시
+            }
+        }
+
         // ==========================================
         // 초기화 및 스토리지 연동
         // ==========================================
@@ -495,7 +494,17 @@
             loadFromStorage();
             renderCurrentWords();
             renderWrongVault();
-            lucide.createIcons();
+            refreshIcons();
+
+            const okBtn = document.getElementById('confirm-modal-ok-btn');
+            if (okBtn) {
+                okBtn.addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') {
+                        confirmCallback();
+                    }
+                    closeConfirmModal();
+                });
+            }
         });
 
         function loadFromStorage() {
@@ -505,7 +514,6 @@
                 if (savedCurrent) currentWords = JSON.parse(savedCurrent) || [];
                 if (savedWrong) wrongVault = JSON.parse(savedWrong) || [];
             } catch (e) {
-                console.warn('저장된 데이터를 불러오는 중 오류:', e);
                 currentWords = [];
                 wrongVault = [];
             }
@@ -515,7 +523,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify(currentWords));
             } catch (e) {
-                console.warn('단어 목록 저장 실패:', e);
+                // 스토리지 용량 제한 등 무시
             }
         }
 
@@ -524,7 +532,7 @@
                 localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify(wrongVault));
                 updateWrongBadge();
             } catch (e) {
-                console.warn('오답 저장소 저장 실패:', e);
+                // 무시
             }
         }
 
@@ -554,7 +562,7 @@
             `;
 
             container.appendChild(toast);
-            lucide.createIcons();
+            refreshIcons();
 
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -581,7 +589,7 @@
                 studyBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slatecalm-600 hover:text-slatecalm-800 whitespace-nowrap';
                 renderWrongVault();
             }
-            lucide.createIcons();
+            refreshIcons();
         }
 
         function openConfirmModal(title, desc, onConfirm) {
@@ -596,15 +604,8 @@
             confirmCallback = null;
         }
 
-        document.getElementById('confirm-modal-ok-btn').addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') {
-                confirmCallback();
-            }
-            closeConfirmModal();
-        });
-
         // ==========================================
-        // 사진 촬영 / 업로드 및 이중 OCR 인식 (Gemini + Tesseract 백업)
+        // 사진 촬영 / 업로드 및 이중 OCR 인식
         // ==========================================
         function resizeImageFile(file, maxDimension = 1600) {
             return new Promise((resolve, reject) => {
@@ -667,11 +668,9 @@
                 const { dataUrl, base64Data, mimeType } = await resizeImageFile(file);
                 thumbnail.src = dataUrl;
 
-                // 1차 시도: AI 비전 API 분석
-                loadingText.textContent = 'AI가 영어 단어와 뜻을 분석하고 있습니다...';
+                loadingText.textContent = '단어와 뜻을 분석하고 있습니다...';
                 let extracted = await extractWithGeminiVision(base64Data, mimeType);
 
-                // 2차 백업: AI 응답이 비어있거나 제한된 환경일 경우 내장 Tesseract OCR 실행
                 if (!extracted || extracted.length === 0) {
                     loadingText.textContent = '내장 OCR 엔진으로 글자를 정밀 판독 중...';
                     extracted = await extractWithTesseractFallback(dataUrl);
@@ -697,28 +696,27 @@
                 } else {
                     document.getElementById('ocr-error-title').textContent = '단어와 뜻을 찾지 못했습니다';
                     document.getElementById('ocr-error-detail').textContent =
-                        '글자가 너무 작거나 흐릿할 수 있습니다. 단어 부분만 확대해 다시 찍거나 상단의 [텍스트 붙여넣기]를 이용해 보세요.';
+                        '글자가 너무 작거나 흐릿할 수 있습니다. 단어 부분만 확대해 다시 찍거나 상단의 [붙여넣기]를 이용해 보세요.';
                     errorMsg.classList.remove('hidden');
                 }
             } catch (err) {
-                console.error('이미지 처리 오류:', err);
                 loadingIndicator.classList.add('hidden');
                 document.getElementById('ocr-error-title').textContent = '이미지 분석 중 문제가 발생했습니다';
                 document.getElementById('ocr-error-detail').textContent =
-                    '다른 사진을 선택하거나 [텍스트 붙여넣기] 또는 [단어 추가] 기능을 이용해 주세요.';
+                    '다른 사진을 선택하거나 [붙여넣기] 또는 [단어 추가] 기능을 이용해 주세요.';
                 errorMsg.classList.remove('hidden');
             } finally {
-                lucide.createIcons();
+                refreshIcons();
             }
         }
 
         async function extractWithGeminiVision(base64Data, mimeType) {
-            const apiKey = ""; // 실행 환경 주입 키
+            const apiKey = "";
+            if (!apiKey) return [];
             const models = ['gemini-2.5-flash-preview-09-2025', 'gemini-2.0-flash'];
             const prompt = `이 이미지에 있는 영어 단어(또는 숙어)와 그에 대응하는 한국어 뜻을 모두 추출해주세요.
-반드시 아래와 같은 순수 JSON 배열 형식으로만 응답하세요. 마크다운 코드블록이나 설명 문구는 포함하지 마세요.
-[{"en": "apple", "ko": "사과"}, {"en": "resilient", "ko": "회복력이 있는"}]
-만약 이미지에 영어 단어와 한국어 뜻이 전혀 없다면 빈 배열 []만 반환하세요.`;
+반드시 아래와 같은 순수 JSON 배열 형식으로만 응답하세요.
+[{"en": "apple", "ko": "사과"}]`;
 
             for (const model of models) {
                 try {
@@ -733,9 +731,7 @@
                                     { inlineData: { mimeType: mimeType, data: base64Data } }
                                 ]
                             }],
-                            generationConfig: {
-                                temperature: 0.1
-                            }
+                            generationConfig: { temperature: 0.1 }
                         })
                     });
 
@@ -745,7 +741,7 @@
                     const parsed = parseJsonWordArray(rawText);
                     if (parsed.length > 0) return parsed;
                 } catch (e) {
-                    console.warn(`모델(${model}) 호출 건너뜀:`, e);
+                    // 다음 모델로 폴백
                 }
             }
             return [];
@@ -774,12 +770,10 @@
                 const text = result?.data?.text || '';
                 return parseRawVocabText(text);
             } catch (e) {
-                console.warn('Tesseract OCR 백업 실패:', e);
                 return [];
             }
         }
 
-        // 자유 형식 텍스트(OCR 결과 또는 붙여넣기 텍스트)에서 영어-한국어 쌍 추출
         function parseRawVocabText(rawText) {
             if (!rawText) return [];
             const lines = rawText
@@ -791,7 +785,6 @@
             let pendingEn = null;
 
             for (const line of lines) {
-                // 한 줄에 영어와 한글이 함께 있는 경우 (예: "serendipity - 뜻밖의 행운" 또는 "apple 사과")
                 const matchSameLine = line.match(/^([A-Za-z][A-Za-z\s\-']{0,40}?)\s*(?:[:=\-–—\/\t]+|\s{2,}|\s+(?=[가-힣]))\s*([가-힣].+)$/);
                 if (matchSameLine) {
                     const en = matchSameLine[1].trim();
@@ -803,7 +796,6 @@
                     }
                 }
 
-                // 영어만 있는 줄과 한글 뜻만 있는 줄이 번갈아 나오는 경우
                 const isEnglishOnly = /^[A-Za-z][A-Za-z\s\-']{1,40}$/.test(line) && !/[가-힣]/.test(line);
                 const hasKorean = /[가-힣]/.test(line) && !/^[A-Za-z]{3,}/.test(line);
 
@@ -866,7 +858,7 @@
                 </div>
             `).join('');
 
-            lucide.createIcons();
+            refreshIcons();
         }
 
         function addEmptyWordRow() {
@@ -972,7 +964,7 @@
         }
 
         // ==========================================
-        // 효과음 합성기 (Web Audio API: 외부 파일 없이 즉각 재생)
+        // 효과음 합성기 (Web Audio API)
         // ==========================================
         let audioCtx = null;
 
@@ -989,7 +981,7 @@
             return audioCtx;
         }
 
-        // 정답 효과음: 맑고 경쾌한 '띠-리-링~' 3연음 (C5 - E5 - G5)
+        // 정답 효과음: 맑고 경쾌한 '띠-리-링~' 3연음
         function playCorrectSound() {
             try {
                 const ctx = getAudioContext();
@@ -997,9 +989,9 @@
 
                 const now = ctx.currentTime;
                 const notes = [
-                    { freq: 523.25, start: 0.00, duration: 0.14 }, // 도 (C5)
-                    { freq: 659.25, start: 0.09, duration: 0.14 }, // 미 (E5)
-                    { freq: 783.99, start: 0.18, duration: 0.34 }  // 솔 (G5)
+                    { freq: 523.25, start: 0.00, duration: 0.14 },
+                    { freq: 659.25, start: 0.09, duration: 0.14 },
+                    { freq: 783.99, start: 0.18, duration: 0.34 }
                 ];
 
                 notes.forEach(note => {
@@ -1020,7 +1012,7 @@
                     osc.stop(now + note.start + note.duration + 0.02);
                 });
             } catch (e) {
-                console.warn('정답 효과음 재생 건너뜀:', e);
+                // 오디오 미지원 환경 무시
             }
         }
 
@@ -1054,7 +1046,7 @@
                     osc.stop(now + beep.start + beep.duration + 0.02);
                 });
             } catch (e) {
-                console.warn('오답 효과음 재생 건너뜀:', e);
+                // 오디오 미지원 환경 무시
             }
         }
 
@@ -1071,7 +1063,6 @@
         }
 
         function startQuiz(mode) {
-            // 빈 칸이 있는 단어 필터링
             const sourceList = mode === 'wrong' 
                 ? wrongVault.filter(w => w.en.trim() && w.ko.trim())
                 : currentWords.filter(w => w.en.trim() && w.ko.trim());
@@ -1081,14 +1072,9 @@
                 return;
             }
 
-            // study 탭으로 전환
             switchTab('study');
 
-            // 1. 단어 순서 무작위 섞기
             const shuffledWords = shuffleArray(sourceList);
-
-            // 2. 각 문제마다 'en_to_ko'(단어 보고 뜻 적기)와 'ko_to_en'(뜻 보고 단어 적기) 무작위 배정
-            // (단어가 2개 이상이면 최소 1개씩은 섞이도록 균형 있게 생성 후 다시 셔플)
             const types = shuffledWords.map((_, idx) => {
                 if (shuffledWords.length >= 2) {
                     return idx % 2 === 0 ? 'en_to_ko' : 'ko_to_en';
@@ -1110,7 +1096,6 @@
                 isAnswered: false
             };
 
-            // 화면 전환
             document.getElementById('study-setup-view').classList.add('hidden');
             document.getElementById('quiz-result-view').classList.add('hidden');
             document.getElementById('quiz-active-view').classList.remove('hidden');
@@ -1132,13 +1117,11 @@
             const total = quizState.questions.length;
             const currentNum = quizState.currentIndex + 1;
 
-            // 진행률 업데이트
             document.getElementById('quiz-current-num').textContent = currentNum;
             document.getElementById('quiz-total-num').textContent = total;
             document.getElementById('quiz-score-num').textContent = quizState.score;
             document.getElementById('quiz-progress-bar').style.width = `${(currentNum / total) * 100}%`;
 
-            // 유형에 따른 제시어 및 안내 텍스트 설정
             const typeLabel = document.getElementById('question-type-label');
             const promptEl = document.getElementById('question-prompt');
             const inputEl = document.getElementById('quiz-answer-input');
@@ -1155,7 +1138,6 @@
                 inputEl.placeholder = '영어 단어를 입력하세요';
             }
 
-            // 입력창 및 피드백 영역 초기화
             quizState.isAnswered = false;
             inputEl.value = '';
             inputEl.disabled = false;
@@ -1163,21 +1145,18 @@
             document.getElementById('quiz-feedback-area').classList.add('hidden');
             
             setTimeout(() => inputEl.focus(), 50);
-            lucide.createIcons();
+            refreshIcons();
         }
 
-        // 유연한 정답 판별 로직
         function evaluateAnswer(userRaw, q) {
             const cleanUser = userRaw.trim().toLowerCase();
             if (!cleanUser) return false;
 
             if (q.type === 'ko_to_en') {
-                // 영어 단어 맞추기: 대소문자 무시, 앞뒤 공백 및 하이픈/다중공백 유연화
                 const targetEn = q.wordObj.en.trim().toLowerCase().replace(/\s+/g, ' ');
                 const userEn = cleanUser.replace(/\s+/g, ' ');
                 return userEn === targetEn;
             } else {
-                // 한국어 뜻 맞추기: 괄호 내용 제거 후 쉼표(,), 슬래시(/), 세미콜론(;)으로 분리된 여러 뜻 중 하나라도 일치하면 정답
                 const normalizedUser = cleanUser.replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
                 if (!normalizedUser) return false;
 
@@ -1186,10 +1165,8 @@
                     .map(m => m.replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase())
                     .filter(Boolean);
 
-                // 전체 뜻과 일치하거나, 분리된 뜻 중 하나와 정확히 일치하거나, 한국어 어미('하다', '의', '인' 등) 차이 허용
                 return meanings.some(meaning => {
                     if (meaning === normalizedUser) return true;
-                    // 동사 원형 '~하다' vs '~다' 또는 어간 일치 (2글자 이상일 때)
                     const stemTarget = meaning.replace(/(하다|되다|이다|적인|의|인)$/, '');
                     const stemUser = normalizedUser.replace(/(하다|되다|이다|적인|의|인)$/, '');
                     if (stemTarget.length >= 2 && stemTarget === stemUser) return true;
@@ -1263,7 +1240,7 @@
             document.getElementById('quiz-next-btn-text').textContent = isLast ? '결과 확인하기' : '다음 문제로';
 
             feedbackArea.classList.remove('hidden');
-            lucide.createIcons();
+            refreshIcons();
             document.getElementById('quiz-next-btn').focus();
         }
 
@@ -1318,7 +1295,6 @@
             wrongSavedNotice.classList.add('hidden');
             retryClearedNotice.classList.add('hidden');
 
-            // 틀린 단어들을 오답 저장소에 중복 없이 누적 저장
             if (wrongQuestions.length > 0) {
                 wrongQuestions.forEach(q => {
                     addOrUpdateWrongVault(q.wordObj);
@@ -1326,7 +1302,6 @@
                 wrongSavedNotice.classList.remove('hidden');
             }
 
-            // 만약 '오답 저장소'에서 시작한 재시험이고, 자동 졸업 옵션이 켜져 있다면 맞힌 단어 제거
             if (quizState.mode === 'wrong') {
                 const autoRemove = document.getElementById('auto-remove-mastered')?.checked;
                 if (autoRemove && correctQuestions.length > 0) {
@@ -1340,14 +1315,12 @@
                 }
             }
 
-            // 오답 저장소에 단어가 남아있으면 복습 버튼 표시
             if (wrongVault.length > 0) {
                 retryWrongBtn.classList.remove('hidden');
             } else {
                 retryWrongBtn.classList.add('hidden');
             }
 
-            // 문제별 상세 결과 리스트 렌더링
             const detailList = document.getElementById('result-detail-list');
             detailList.innerHTML = quizState.questions.map(q => {
                 const badge = q.isCorrect
@@ -1375,7 +1348,7 @@
             }).join('');
 
             updateWrongBadge();
-            lucide.createIcons();
+            refreshIcons();
         }
 
         // ==========================================
@@ -1386,7 +1359,7 @@
             const existing = wrongVault.find(item => item.en.trim().toLowerCase() === normalizedEn);
 
             if (existing) {
-                existing.ko = wordObj.ko; // 최신 뜻으로 업데이트
+                existing.ko = wordObj.ko;
                 existing.wrongCount = (existing.wrongCount || 1) + 1;
                 existing.addedAt = Date.now();
             } else {
@@ -1453,7 +1426,7 @@
                 </div>
             `).join('');
 
-            lucide.createIcons();
+            refreshIcons();
         }
 
         function removeFromWrongVault(id) {
@@ -1476,7 +1449,6 @@
             );
         }
 
-        // XSS 방지용 이스케이프 유틸
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
